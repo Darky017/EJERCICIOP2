@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Star Wars - Consulta de personajes</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header class="header">
+      <h1>Star Wars API</h1>
+      <p>Consulta personajes por ID (1–83)</p>
+    </header>
+
+    <main class="main">
+      <form @submit.prevent="buscar" class="form">
+        <label for="id">ID del personaje</label>
+        <input
+          id="id"
+          v-model.trim="idInput"
+          type="text"
+          inputmode="numeric"
+          placeholder="Ej: 1"
+          autocomplete="off"
+          class="input"
+          :class="{ 'input--error': idInput && !esIdValido }"
+        />
+        <button
+          type="submit"
+          class="btn"
+          :disabled="submitDeshabilitado"
+        >
+          Buscar
+        </button>
+      </form>
+
+      <!-- Estado: cargando -->
+      <section v-if="estado === 'cargando'" class="card card--loading" aria-live="polite">
+        <div class="spinner"></div>
+        <p>Cargando personaje…</p>
+      </section>
+
+      <!-- Estado: error -->
+      <section v-else-if="estado === 'error'" class="card card--error" role="alert">
+        <span class="icon">⚠️</span>
+        <h2>Error</h2>
+        <p>{{ mensajeError }}</p>
+      </section>
+
+      <!-- Estado: éxito (solo cuando hay datos) -->
+      <section v-else-if="estado === 'ok' && personaje" class="card card--success">
+        <h2>{{ personaje.name }}</h2>
+        <dl class="details">
+          <dt>Altura</dt>
+          <dd>{{ personaje.height }} cm</dd>
+          <dt>Peso</dt>
+          <dd>{{ personaje.mass }} kg</dd>
+          <dt>Color de pelo</dt>
+          <dd>{{ personaje.hair_color }}</dd>
+          <dt>Color de ojos</dt>
+          <dd>{{ personaje.eye_color }}</dd>
+          <dt>Año de nacimiento</dt>
+          <dd>{{ personaje.birth_year }}</dd>
+          <dt>Género</dt>
+          <dd>{{ personaje.gender }}</dd>
+        </dl>
+        <div v-if="personaje.films && personaje.films.length" class="films">
+          <h3>Películas</h3>
+          <ul>
+            <li v-for="(url, i) in personaje.films" :key="url">
+              Película {{ i + 1 }}
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
